@@ -194,7 +194,7 @@
                             TextColor="#D7E5DC"
                             FontAttributes="Bold"
                             CharacterSpacing="0.5" />
-                    <Label Text="Na primeira análise, os pesos ONNX são baixados do repositório. Depois, a inferência é local; as imagens não são enviadas."
+                    <Label Text="O modelo padrão já vem no app e funciona offline. Modelos personalizados são baixados do Hugging Face; as imagens não são enviadas."
                            FontSize="11"
                            TextColor="#8EA29A" />
                 </VerticalStackLayout>

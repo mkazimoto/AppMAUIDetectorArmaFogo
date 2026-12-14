@@ -1,6 +1,6 @@
 # Vigia - detector local de armas
 
-Aplicativo .NET MAUI que inicia a captura contínua ao abrir a tela do detector e executa a inferência no próprio dispositivo usando ONNX Runtime. O botão permite pausar e retomar a análise. O modelo padrão `tinylens/weapon-detector-small` já fornece pesos ONNX quantizados no Hugging Face. Na primeira análise, o aplicativo baixa o modelo e metadados públicos para o armazenamento privado; nas próximas análises, pode funcionar sem conexão. O aplicativo não envia as imagens para inferência.
+Aplicativo .NET MAUI que inicia a captura contínua ao abrir a tela do detector e executa a inferência no próprio dispositivo usando ONNX Runtime. O botão permite pausar e retomar a análise. O modelo padrão `tinylens/weapon-detector-small` e seus metadados são incluídos no app, então a análise padrão funciona offline desde a instalação. Modelos personalizados são baixados para o armazenamento privado do dispositivo. O aplicativo não envia as imagens para inferência.
 
 ## Modelo padrão e configuração
 

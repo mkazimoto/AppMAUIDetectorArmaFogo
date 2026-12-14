@@ -12,6 +12,8 @@ namespace ArmaDetector.Services;
 public sealed class HuggingFaceDetectionService(HttpClient httpClient)
 {
 	private const long MaximumModelSize = 1024L * 1024 * 1024;
+	private const string BundledModelId = "tinylens/weapon-detector-small";
+	private const string BundledModelFile = "onnx/model_quantized.onnx";
 	private readonly ConcurrentDictionary<string, Lazy<InferenceSession>> _sessions = new(StringComparer.Ordinal);
 	private readonly ConcurrentDictionary<string, IReadOnlyDictionary<int, string>> _labels = new(StringComparer.Ordinal);
 	private readonly ConcurrentDictionary<string, ImagePreprocessor> _preprocessors = new(StringComparer.Ordinal);
@@ -69,6 +71,13 @@ public sealed class HuggingFaceDetectionService(HttpClient httpClient)
 		var modelPath = Path.Combine(cacheDirectory, $"{cacheName}.onnx");
 		if (File.Exists(modelPath))
 		{
+			return modelPath;
+		}
+
+		var bundledAssetName = GetBundledAssetName(modelId, modelFileName);
+		if (bundledAssetName is not null)
+		{
+			await CopyBundledAssetAsync(bundledAssetName, modelPath, cancellationToken);
 			return modelPath;
 		}
 
@@ -202,16 +211,28 @@ public sealed class HuggingFaceDetectionService(HttpClient httpClient)
 			return await File.ReadAllTextAsync(metadataPath, cancellationToken);
 		}
 
-		using var response = await httpClient.GetAsync(BuildHubUrl(modelId, fileName), cancellationToken);
-		if (!response.IsSuccessStatusCode)
+		var bundledAssetName = GetBundledAssetName(modelId, fileName);
+		string content;
+		if (bundledAssetName is not null)
 		{
-			throw new HttpRequestException(
-				$"Não foi possível baixar {fileName} do Hugging Face ({(int)response.StatusCode}).",
-				null,
-				response.StatusCode);
+			await using var bundledStream = await FileSystem.OpenAppPackageFileAsync(bundledAssetName);
+			using var reader = new StreamReader(bundledStream);
+			content = await reader.ReadToEndAsync(cancellationToken);
+		}
+		else
+		{
+			using var response = await httpClient.GetAsync(BuildHubUrl(modelId, fileName), cancellationToken);
+			if (!response.IsSuccessStatusCode)
+			{
+				throw new HttpRequestException(
+					$"Não foi possível baixar {fileName} do Hugging Face ({(int)response.StatusCode}).",
+					null,
+					response.StatusCode);
+			}
+
+			content = await response.Content.ReadAsStringAsync(cancellationToken);
 		}
 
-		var content = await response.Content.ReadAsStringAsync(cancellationToken);
 		var temporaryPath = $"{metadataPath}.download";
 		try
 		{
@@ -227,6 +248,45 @@ public sealed class HuggingFaceDetectionService(HttpClient httpClient)
 		}
 
 		return content;
+	}
+
+	private static async Task CopyBundledAssetAsync(
+		string assetName,
+		string destinationPath,
+		CancellationToken cancellationToken)
+	{
+		var temporaryPath = $"{destinationPath}.download";
+		try
+		{
+			await using var source = await FileSystem.OpenAppPackageFileAsync(assetName);
+			await using var destination = File.Create(temporaryPath);
+			await source.CopyToAsync(destination, cancellationToken);
+			await destination.FlushAsync(cancellationToken);
+			File.Move(temporaryPath, destinationPath, true);
+		}
+		finally
+		{
+			if (File.Exists(temporaryPath))
+			{
+				File.Delete(temporaryPath);
+			}
+		}
+	}
+
+	private static string? GetBundledAssetName(string modelId, string fileName)
+	{
+		if (!string.Equals(modelId, BundledModelId, StringComparison.Ordinal))
+		{
+			return null;
+		}
+
+		return fileName switch
+		{
+			BundledModelFile => "Models/weapon-detector-small.onnx",
+			"config.json" => "Models/config.json",
+			"preprocessor_config.json" => "Models/preprocessor_config.json",
+			_ => null
+		};
 	}
 
 	private static IReadOnlyList<DetectionResult> RunInference(
