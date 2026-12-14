@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="ArmaDetector.MainPage"
+             BackgroundColor="#0B1110"
+             Title="Vigia">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,28" Spacing="20">
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                <Label Text="VIGIA"
+                       FontSize="26"
+                       FontAttributes="Bold"
+                       CharacterSpacing="2"
+                       TextColor="#F4F7F5" />
+                <Label Grid.Row="1"
+                       Text="DETECÇÃO VISUAL"
+                       FontSize="11"
+                       CharacterSpacing="2"
+                       TextColor="#8EA29A" />
+                <Border Grid.Column="1"
+                        Grid.RowSpan="2"
+                        Padding="12,7"
+                        Stroke="#28533E"
+                        StrokeThickness="1"
+                        BackgroundColor="#12241B"
+                        StrokeShape="RoundRectangle 16"
+                        VerticalOptions="Center">
+                    <Label Text="HF MODEL"
+                           FontSize="10"
+                           FontAttributes="Bold"
+                           CharacterSpacing="1"
+                           TextColor="#7DE0A6" />
+                </Border>
+            </Grid>
+
+            <Grid HeightRequest="340">
+                <Border Stroke="#293A33"
+                        StrokeThickness="1"
+                        BackgroundColor="#111A17"
+                        StrokeShape="RoundRectangle 24">
+                    <toolkit:CameraView x:Name="Camera"
+                                        IsVisible="False"
+                                        HorizontalOptions="Fill"
+                                        VerticalOptions="Fill"
+                                        MediaCaptureFailed="OnCameraCaptureFailed"
+                                        ErrorOccurred="OnCameraErrorOccurred" />
+                </Border>
+                <Border HorizontalOptions="Start"
+                        VerticalOptions="Start"
+                        Margin="14"
+                        Padding="10,6"
+                        StrokeThickness="0"
+                        BackgroundColor="#B30B1110"
+                        StrokeShape="RoundRectangle 12"
+                        InputTransparent="True">
+                    <Label Text="CÂMERA FRONTAL"
+                           FontSize="10"
+                           FontAttributes="Bold"
+                           CharacterSpacing="1"
+                           TextColor="#E8F0EC" />
+                </Border>
+                <VerticalStackLayout x:Name="CameraPlaceholder"
+                                     HorizontalOptions="Center"
+                                     VerticalOptions="Center"
+                                     Spacing="8"
+                                     InputTransparent="True">
+                    <Label Text="◉"
+                           FontSize="38"
+                           HorizontalTextAlignment="Center"
+                           TextColor="#7DE0A6" />
+                    <Label Text="Aguardando acesso à câmera"
+                           FontSize="14"
+                           TextColor="#D0DBD5" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <Label x:Name="CameraStatusLabel"
+                   Text="Solicitando permissão da câmera..."
+                   FontSize="13"
+                   TextColor="#A8B9B0" />
+
+            <Button x:Name="AnalyzeButton"
+                    Text="CAPTURAR E ANALISAR"
+                    Clicked="OnAnalyzeClicked"
+                    IsEnabled="False"
+                    HeightRequest="54"
+                    CornerRadius="16"
+                    BackgroundColor="#72D69A"
+                    TextColor="#0B1710"
+                    FontAttributes="Bold"
+                    CharacterSpacing="1" />
+
+            <Border Padding="16"
+                    Stroke="#293A33"
+                    StrokeThickness="1"
+                    BackgroundColor="#111A17"
+                    StrokeShape="RoundRectangle 18">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="RESULTADO DA ANÁLISE"
+                           FontSize="10"
+                           FontAttributes="Bold"
+                           CharacterSpacing="1.5"
+                           TextColor="#8EA29A" />
+                    <Label x:Name="ResultLabel"
+                           Text="Nenhuma imagem analisada."
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="#F4F7F5" />
+                    <Label x:Name="DetailsLabel"
+                           IsVisible="False"
+                           FontSize="13"
+                           TextColor="#C2D0C8" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Padding="16"
+                    Stroke="#293A33"
+                    StrokeThickness="1"
+                    BackgroundColor="#111A17"
+                    StrokeShape="RoundRectangle 18">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="CONFIGURAÇÃO DO MODELO"
+                           FontSize="10"
+                           FontAttributes="Bold"
+                           CharacterSpacing="1.5"
+                           TextColor="#8EA29A" />
+                    <Entry x:Name="ModelEntry"
+                           Placeholder="ID do modelo no Hugging Face"
+                           Text="Dricz/gun-obj-detection"
+                           TextColor="#F4F7F5"
+                           PlaceholderColor="#71837A"
+                           BackgroundColor="#19231F"
+                           ClearButtonVisibility="WhileEditing" />
+                    <Entry x:Name="EndpointEntry"
+                           Placeholder="URL do endpoint dedicado (opcional)"
+                           Keyboard="Url"
+                           TextColor="#F4F7F5"
+                           PlaceholderColor="#71837A"
+                           BackgroundColor="#19231F"
+                           ClearButtonVisibility="WhileEditing" />
+                    <Entry x:Name="TokenEntry"
+                           Placeholder="Token Hugging Face (permissão Inference)"
+                           IsPassword="True"
+                           TextColor="#F4F7F5"
+                           PlaceholderColor="#71837A"
+                           BackgroundColor="#19231F" />
+                    <Button Text="SALVAR CONFIGURAÇÕES"
+                            Clicked="OnSaveSettingsClicked"
+                            HeightRequest="46"
+                            CornerRadius="14"
+                            BackgroundColor="#24352D"
+                            TextColor="#D7E5DC"
+                            FontAttributes="Bold"
+                            CharacterSpacing="0.5" />
+                    <Label Text="A imagem só é enviada ao Hugging Face quando você toca em analisar. O token fica armazenado com segurança neste dispositivo."
+                           FontSize="11"
+                           TextColor="#8EA29A" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="A detecção pode falhar. Não use este resultado como única base para decisões de segurança ou emergência."
+                   FontSize="11"
+                   TextColor="#75877E"
+                   HorizontalTextAlignment="Center"
+                   Margin="4,0,4,12" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
