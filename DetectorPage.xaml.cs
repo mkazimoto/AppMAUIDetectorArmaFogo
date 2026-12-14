@@ -14,7 +14,7 @@ public partial class DetectorPage : ContentPage
 	private const string ModelFilePreferenceKey = "huggingface_model_file";
 	private const string ConfidencePreferenceKey = "minimum_detection_confidence_percent";
 	private const string DefaultModelFile = "onnx/model_quantized.onnx";
-	private const int DefaultConfidencePercent = 30;
+	private const int DefaultConfidencePercent = 40;
 
 	private readonly ICameraProvider _cameraProvider;
 	private readonly HuggingFaceDetectionService _detectionService;
