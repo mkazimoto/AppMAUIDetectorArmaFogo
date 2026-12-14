@@ -1,5 +1,7 @@
 # Vigia - detector local de armas
 
+<img width="720" height="1600" alt="Screenshot_20261213_231535" src="https://github.com/user-attachments/assets/a1ee1124-c387-4783-b89a-6bf292b5d4a6" />
+
 Aplicativo .NET MAUI que inicia a captura contínua ao abrir a tela do detector e executa a inferência no próprio dispositivo usando ONNX Runtime. O botão permite pausar e retomar a análise. O modelo padrão `tinylens/weapon-detector-small` e seus metadados são incluídos no app, então a análise padrão funciona offline desde a instalação. Modelos personalizados são baixados para o armazenamento privado do dispositivo. O aplicativo não envia as imagens para inferência.
 
 ## Modelo padrão e configuração
